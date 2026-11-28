@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download Deriv Bot XML</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #101918; color: #eef2e9; font-family: system-ui, sans-serif; }
+    main { width: min(420px, calc(100% - 32px)); text-align: center; }
+    button { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: #ff444f; color: white; font-size: 16px; font-weight: 800; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    p { color: #abb7af; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Download Deriv Bot</h1>
+    <p>R_10 Digit Over • $10 base • $50 after loss • $50 cap</p>
+    <button id="download" type="button">Download XML</button>
+  </main>
+  <script>
+    document.getElementById('download').addEventListener('click', async function () {
+      const button = this;
+      button.disabled = true;
+      button.textContent = 'Preparing download…';
+      try {
+        const response = await fetch('deriv_digit_over_under_fixed_stake.xml', { cache: 'no-store' });
+        if (!response.ok) throw new Error('XML file not found');
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'deriv_digit_over_under_fixed_stake.xml';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        button.textContent = 'Download XML';
+      } catch (error) {
+        button.textContent = 'Download failed';
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

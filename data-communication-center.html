@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta name="description" content="Network operations overview for the Northstar data communication center.">
+  <title>Northstar | Communications Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", sans-serif;
+      color: #172522;
+      background: #f3f5f2;
+      --ink: #172522;
+      --muted: #788580;
+      --line: #e2e8e4;
+      --paper: #fff;
+      --canvas: #f3f5f2;
+      --green: #18795b;
+      --green-soft: #e8f4ed;
+      --orange: #d97738;
+      --orange-soft: #fff2e8;
+      --red: #c94f48;
+      --red-soft: #fff0ee;
+      --mono: "IBM Plex Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 228px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 22px 14px 16px; border-right: 1px solid var(--line); background: #fbfcfa; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 24px; color: inherit; text-decoration: none; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 8px; background: var(--green); color: white; font-size: 15px; font-weight: 700; }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+    .brand-name span { display: block; margin-top: 2px; color: var(--muted); font: 10px var(--mono); }
+    .side-label { margin: 14px 10px 8px; color: #99a39f; font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .nav { display: grid; gap: 3px; }
+    .nav a { min-height: 39px; display: flex; align-items: center; gap: 11px; padding: 0 10px; border-radius: 5px; color: #687671; font-size: 12px; text-decoration: none; }
+    .nav a:hover, .nav a.active { background: #edf3ef; color: var(--green); }
+    .nav-symbol { width: 17px; color: currentColor; font: 14px var(--mono); text-align: center; }
+    .side-spacer { flex: 1; }
+    .facility-card { overflow: hidden; margin: 12px 3px 14px; border: 1px solid var(--line); border-radius: 6px; background: white; }
+    .facility-image { height: 90px; background: #253630 url("https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=560&q=80") center 48% / cover; }
+    .facility-details { padding: 10px; }
+    .facility-title { font-size: 11px; font-weight: 700; }
+    .facility-subtitle { margin-top: 4px; color: var(--muted); font: 9px var(--mono); }
+    .facility-state { display: flex; align-items: center; gap: 6px; margin-top: 9px; color: var(--green); font-size: 10px; }
+    .pulse-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #27966b; box-shadow: 0 0 0 3px #e2f2e9; }
+    .user-row { display: flex; align-items: center; gap: 9px; padding: 12px 8px 0; border-top: 1px solid var(--line); }
+    .avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #f4e3d6; color: #85502f; font-size: 10px; font-weight: 700; }
+    .user-name { font-size: 10px; font-weight: 700; }
+    .user-role { margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .main { min-width: 0; padding: 0 30px 34px; }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+    .crumb { color: var(--muted); font-size: 11px; }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .system-time { color: var(--muted); font: 10px var(--mono); }
+    .live-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid #d5e8dc; border-radius: 4px; background: #f5faf6; color: var(--green); font: 10px var(--mono); }
+    .live-badge.paused { border-color: #f0dfc8; background: #fffaf3; color: #98662c; }
+    .icon-button { min-width: 32px; min-height: 32px; border: 1px solid var(--line); border-radius: 4px; background: white; cursor: pointer; font-size: 14px; }
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 27px 0 20px; }
+    .eyebrow { margin: 0 0 7px; color: var(--muted); font: 10px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: 0; }
+    .heading-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .heading-actions { display: flex; align-items: center; gap: 8px; }
+    .select-control, .outline-button { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: white; color: #44524c; font-size: 10px; }
+    .select-control { min-width: 130px; }
+    .outline-button { cursor: pointer; }
+    .outline-button:hover { border-color: #b6c6bd; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .metric { min-width: 0; padding: 15px 16px 13px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
+    .metric-icon { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 4px; background: #eff5f1; color: var(--green); font: 12px var(--mono); }
+    .metric-value { display: block; margin-top: 11px; font: 600 22px var(--mono); letter-spacing: 0; white-space: nowrap; }
+    .metric-bottom { display: flex; align-items: center; gap: 5px; margin-top: 7px; color: var(--muted); font-size: 9px; }
+    .positive { color: var(--green); }
+    .warning-text { color: var(--orange); }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr); gap: 12px; margin-top: 12px; align-items: stretch; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
+    .panel-head { min-height: 53px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 15px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-size: 11px; font-weight: 700; }
+    .panel-note { color: var(--muted); font: 9px var(--mono); }
+    .range-tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 4px; background: #f7f9f7; }
+    .range-tab { min-width: 33px; height: 23px; padding: 0 6px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); cursor: pointer; font: 9px var(--mono); }
+    .range-tab[aria-pressed="true"] { background: white; color: var(--green); box-shadow: 0 1px 3px #192c2514; }
+    .chart-legend { display: flex; align-items: center; gap: 14px; padding: 12px 16px 0; color: var(--muted); font-size: 9px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 14px; height: 2px; background: #168263; }
+    .legend-line.secondary { background: #db8a50; }
+    .chart-wrap { height: 218px; padding: 7px 12px 10px; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .network-body { padding: 14px; }
+    .network-map { position: relative; height: 175px; overflow: hidden; border: 1px solid #edf1ee; border-radius: 4px; background-color: #fbfcfb; background-image: radial-gradient(#dce5df 1px, transparent 1px); background-size: 17px 17px; }
+    .network-map canvas { position: absolute; inset: 0; }
+    .map-node { position: absolute; z-index: 1; min-width: 76px; padding: 7px 8px; border: 1px solid #dbe5de; border-radius: 4px; background: white; box-shadow: 0 2px 6px #24372d0c; text-align: center; }
+    .map-node strong { display: block; font-size: 9px; }
+    .map-node span { display: block; margin-top: 3px; color: var(--muted); font: 8px var(--mono); }
+    .map-node.edge { left: 5%; top: 39%; }
+    .map-node.core { left: 39%; top: 39%; border-color: #b8d9c7; background: #f5fbf7; }
+    .map-node.region { right: 4%; top: 13%; }
+    .map-node.backup { right: 4%; bottom: 13%; }
+    .network-summary { display: flex; justify-content: space-between; gap: 8px; padding-top: 12px; color: var(--muted); font-size: 9px; }
+    .network-summary strong { color: var(--ink); font: 10px var(--mono); }
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(275px, .85fr); gap: 12px; margin-top: 12px; }
+    .table-tools { display: flex; align-items: center; gap: 8px; }
+    .search { width: 145px; height: 29px; padding: 0 9px; border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; font-size: 9px; }
+    .search:focus { border-color: #87b29b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th { height: 32px; padding: 0 12px; color: #89938e; font: 9px var(--mono); font-weight: 400; text-align: left; }
+    td { height: 39px; padding: 0 12px; border-top: 1px solid #edf0ee; font-size: 10px; }
+    .mono { font-family: var(--mono); font-size: 9px; }
+    .endpoint-name { font-weight: 600; }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px; border-radius: 3px; background: var(--green-soft); color: var(--green); font-size: 9px; }
+    .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.degraded { background: var(--orange-soft); color: #a4612d; }
+    .incidents-list { padding: 2px 14px 8px; }
+    .incident { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: start; gap: 9px; padding: 12px 0; border-bottom: 1px solid #edf0ee; }
+    .incident:last-child { border-bottom: 0; }
+    .severity-dot { width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: var(--orange); }
+    .severity-dot.critical { background: var(--red); }
+    .severity-dot.info { background: #5485a1; }
+    .incident-title { font-size: 10px; font-weight: 600; line-height: 1.4; }
+    .incident-meta { margin-top: 4px; color: var(--muted); font: 8px var(--mono); }
+    .ack-button { padding: 4px 6px; border: 1px solid var(--line); border-radius: 3px; background: white; color: #64716b; cursor: pointer; font-size: 8px; }
+    .ack-button:hover { border-color: #b8c9be; color: var(--green); }
+    .empty-incidents { padding: 20px 4px; color: var(--muted); font-size: 10px; text-align: center; }
+    .footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; color: #8a9690; font: 9px var(--mono); }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 11px 14px; border: 1px solid #cde2d4; border-radius: 4px; background: white; color: var(--green); box-shadow: 0 5px 20px #192c2514; font-size: 11px; opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #468669; outline-offset: 2px; }
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 190px minmax(0, 1fr); }
+      .main { padding-right: 20px; padding-left: 20px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.35fr) minmax(230px, .9fr); }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .sidebar { position: static; width: 100%; height: auto; display: block; padding: 0 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { height: 57px; padding: 0 2px; }
+      .side-label, .side-spacer, .facility-card, .user-row { display: none; }
+      .nav { display: flex; gap: 4px; overflow-x: auto; padding: 0 0 9px; }
+      .nav a { min-height: 34px; flex: 0 0 auto; padding: 0 9px; font-size: 10px; }
+      .nav-symbol { display: none; }
+      .main { padding: 0 14px 24px; }
+      .topbar { height: 49px; }
+      .dashboard-grid, .lower-grid { grid-template-columns: 1fr; }
+      .network-map { height: 190px; }
+      .page-heading { align-items: start; flex-direction: column; padding-top: 20px; }
+      .heading-actions { width: 100%; }
+      .select-control { flex: 1; }
+      .heading-actions .outline-button { min-width: 86px; }
+      .footer { flex-direction: column; }
+    }
+    @media (max-width: 450px) {
+      .system-time { display: none; }
+      .metrics { gap: 8px; }
+      .metric { padding: 12px 10px; }
+      .metric-value { font-size: 18px; }
+      .metric-top { font-size: 9px; }
+      .chart-wrap { height: 185px; }
+      .panel-head { padding-right: 10px; padding-left: 10px; }
+      .search { width: 112px; }
+      th, td { padding-right: 9px; padding-left: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-name">northstar<span>NETWORK OPERATIONS</span></span>
+      </a>
+      <p class="side-label">Workspace</p>
+      <nav class="nav">
+        <a class="active" href="#overview"><span class="nav-symbol" aria-hidden="true">&#9638;</span>Overview</a>
+        <a href="#traffic"><span class="nav-symbol" aria-hidden="true">&#8767;</span>Traffic analytics</a>
+        <a href="#connections"><span class="nav-symbol" aria-hidden="true">&#8644;</span>Connections</a>
+        <a href="#incidents"><span class="nav-symbol" aria-hidden="true">&#9888;</span>Incidents <span id="incident-nav-count"></span></a>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="facility-card">
+        <div class="facility-image" role="img" aria-label="Rows of network servers in a data center"></div>
+        <div class="facility-details">
+          <div class="facility-title">North Campus</div>
+          <div class="facility-subtitle">FACILITY NDC-01 / US-EAST</div>
+          <div class="facility-state"><span class="pulse-dot" aria-hidden="true"></span>All systems operational</div>
+        </div>
+      </div>
+      <div class="user-row">
+        <span class="avatar" aria-hidden="true">JD</span>
+        <div><div class="user-name">Jordan Davis</div><div class="user-role">Network administrator</div></div>
+      </div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="topbar">
+        <div class="crumb">Operations <span aria-hidden="true">/</span> <strong>Overview</strong></div>
+        <div class="top-actions">
+          <span class="system-time" id="system-time">UTC --:--:--</span>
+          <span class="live-badge" id="live-badge"><span class="pulse-dot" aria-hidden="true"></span><span id="live-label">LIVE</span></span>
+          <button class="icon-button" id="pause-button" type="button" title="Pause live updates" aria-label="Pause live updates">&#10074;&#10074;</button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Friday, November 27, 2026 <span aria-hidden="true">/</span> North Campus</p>
+          <h1>Communications overview</h1>
+          <p class="heading-subtitle">Live health and throughput across your network.</p>
+        </div>
+        <div class="heading-actions">
+          <select class="select-control" id="site-select" aria-label="Select data center">
+            <option>North Campus</option>
+            <option>West Exchange</option>
+            <option>South Data Hall</option>
+          </select>
+          <button class="outline-button" id="export-button" type="button">Export report</button>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Network summary">
+        <article class="metric">
+          <div class="metric-top"><span>Inbound throughput</span><span class="metric-icon" aria-hidden="true">&#8595;</span></div>
+          <strong class="metric-value" id="inbound-value">8.42 <small>Gbps</small></strong>
+          <div class="metric-bottom"><span class="positive">&#8593; 6.4%</span><span>vs previous hour</span></div>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span>Outbound throughput</span><span class="metric-icon" aria-hidden="true">&#8593;</span></div>
+          <strong class="metric-value" id="outbound-value">5.17 <small>Gbps</small></strong>
+          <div class="metric-bottom"><span class="positive">&#8593; 2.1%</span><span>vs previous hour</span></div>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span>Active connections</span><span class="metric-icon" aria-hidden="true">&#8644;</span></div>
+          <strong class="metric-value" id="connection-value">24,816</strong>
+          <div class="metric-bottom"><span class="positive">&#8593; 318</span><span>in the last 15 min</span></div>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span>Network availability</span><span class="metric-icon" aria-hidden="true">&#9711;</span></div>
+          <strong class="metric-value">99.982<small>%</small></strong>
+          <div class="metric-bottom"><span class="positive">Within SLA</span><span>rolling 30 days</span></div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel" id="traffic" aria-labelledby="traffic-title">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="traffic-title">Network traffic</h2><span class="panel-note">Throughput · Gbps</span></div>
+            <div class="range-tabs" role="group" aria-label="Traffic chart range">
+              <button class="range-tab" type="button" data-range="1H" aria-pressed="false">1H</button>
+              <button class="range-tab" type="button" data-range="6H" aria-pressed="false">6H</button>
+              <button class="range-tab" type="button" data-range="24H" aria-pressed="true">24H</button>
+              <button class="range-tab" type="button" data-range="7D" aria-pressed="false">7D</button>
+            </div>
+          </div>
+          <div class="chart-legend"><span class="legend-item"><span class="legend-line"></span>Inbound</span><span class="legend-item"><span class="legend-line secondary"></span>Outbound</span></div>
+          <div class="chart-wrap"><canvas id="traffic-chart" role="img" aria-label="Chart of inbound and outbound network traffic over the last 24 hours"></canvas></div>
+        </article>
+        <article class="panel" aria-labelledby="topology-title">
+          <div class="panel-head"><h2 class="panel-title" id="topology-title">Network topology</h2><span class="panel-note">4 nodes</span></div>
+          <div class="network-body">
+            <div class="network-map" id="network-map" role="img" aria-label="Network map connecting edge gateway to core router, regional switch, and backup route">
+              <canvas id="topology-canvas" aria-hidden="true"></canvas>
+              <div class="map-node edge"><strong>Edge GW</strong><span>1.8 Gbps</span></div>
+              <div class="map-node core"><strong>Core router</strong><span>8.4 Gbps</span></div>
+              <div class="map-node region"><strong>Region A</strong><span>3.1 Gbps</span></div>
+              <div class="map-node backup"><strong>Backup link</strong><span>1.2 Gbps</span></div>
+            </div>
+            <div class="network-summary"><span>Healthy links <strong>12 / 12</strong></span><span>Packet loss <strong>0.02%</strong></span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel" id="connections" aria-labelledby="connections-title">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="connections-title">Active connections</h2><span class="panel-note">Top network paths</span></div>
+            <div class="table-tools"><input class="search" id="connection-search" type="search" placeholder="Filter connections" aria-label="Filter connections"><span class="panel-note" id="connection-count">6 paths</span></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ENDPOINT</th><th>PROTOCOL</th><th>THROUGHPUT</th><th>LATENCY</th><th>STATUS</th></tr></thead>
+              <tbody id="connection-rows">
+                <tr><td class="endpoint-name">Core Router 01</td><td class="mono">OSPF / IPv4</td><td class="mono">2.84 Gbps</td><td class="mono">4.2 ms</td><td><span class="status">Healthy</span></td></tr>
+                <tr><td class="endpoint-name">East Exchange</td><td class="mono">BGP / IPv6</td><td class="mono">1.92 Gbps</td><td class="mono">12.8 ms</td><td><span class="status">Healthy</span></td></tr>
+                <tr><td class="endpoint-name">Cloud Gateway A</td><td class="mono">IPsec / UDP</td><td class="mono">1.36 Gbps</td><td class="mono">18.4 ms</td><td><span class="status">Healthy</span></td></tr>
+                <tr><td class="endpoint-name">West Fiber Link</td><td class="mono">MPLS / IPv4</td><td class="mono">0.94 Gbps</td><td class="mono">26.1 ms</td><td><span class="status degraded">Elevated</span></td></tr>
+                <tr><td class="endpoint-name">Backup Transit</td><td class="mono">BGP / IPv4</td><td class="mono">0.71 Gbps</td><td class="mono">9.3 ms</td><td><span class="status">Healthy</span></td></tr>
+                <tr><td class="endpoint-name">Campus LAN</td><td class="mono">VLAN / IPv4</td><td class="mono">0.38 Gbps</td><td class="mono">2.1 ms</td><td><span class="status">Healthy</span></td></tr>
+              </tbody>
+            </table>
+            <p class="empty-incidents" id="connection-empty" hidden>No connections match that filter.</p>
+          </div>
+        </article>
+        <article class="panel" id="incidents" aria-labelledby="incidents-title">
+          <div class="panel-head"><div><h2 class="panel-title" id="incidents-title">Recent incidents</h2><span class="panel-note">Needs attention</span></div><span class="panel-note" id="incident-count">2 open</span></div>
+          <div class="incidents-list" id="incidents-list">
+            <div class="incident"><span class="severity-dot critical" aria-hidden="true"></span><div><div class="incident-title">Packet loss detected on West Fiber Link</div><div class="incident-meta">NOC-2048 · 8 min ago</div></div><button class="ack-button" type="button">Resolve</button></div>
+            <div class="incident"><span class="severity-dot" aria-hidden="true"></span><div><div class="incident-title">Latency threshold exceeded in region A</div><div class="incident-meta">NOC-2045 · 26 min ago</div></div><button class="ack-button" type="button">Resolve</button></div>
+            <div class="incident"><span class="severity-dot info" aria-hidden="true"></span><div><div class="incident-title">Scheduled maintenance completed</div><div class="incident-meta">NOC-2041 · 1 hr ago</div></div><button class="ack-button" type="button">Dismiss</button></div>
+          </div>
+        </article>
+      </section>
+      <footer class="footer"><span>Northstar Network Operations · Demo data</span><span>Refresh interval 3s · Build 2.8.1</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const trafficCanvas = document.getElementById('traffic-chart');
+      const topologyCanvas = document.getElementById('topology-canvas');
+      const trafficContext = trafficCanvas.getContext('2d');
+      const topologyContext = topologyCanvas.getContext('2d');
+      const trafficState = { range: '24H', inbound: 8.42, outbound: 5.17, paused: false };
+      const ranges = { '1H': ['-60m', '-45m', '-30m', '-15m', 'now'], '6H': ['-6h', '-4h', '-3h', '-2h', '-1h', 'now'], '24H': ['00:00', '06:00', '12:00', '18:00', 'now'], '7D': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+      const rows = [...document.querySelectorAll('#connection-rows tr')];
+      let toastTimer;
+
+      function drawTraffic() {
+        const box = trafficCanvas.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const ratio = window.devicePixelRatio || 1;
+        trafficCanvas.width = Math.round(box.width * ratio);
+        trafficCanvas.height = Math.round(box.height * ratio);
+        trafficContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const width = box.width;
+        const height = box.height;
+        const left = 37;
+        const right = 10;
+        const top = 8;
+        const bottom = 25;
+        const plotWidth = width - left - right;
+        const plotHeight = height - top - bottom;
+        const scaleMax = 14;
+        const ticks = [0, 4, 8, 12];
+        trafficContext.clearRect(0, 0, width, height);
+        trafficContext.font = '9px "IBM Plex Mono", monospace';
+        trafficContext.textBaseline = 'middle';
+        ticks.forEach((value) => {
+          const y = top + plotHeight * (1 - value / scaleMax);
+          trafficContext.strokeStyle = '#edf1ee';
+          trafficContext.lineWidth = 1;
+          trafficContext.beginPath();
+          trafficContext.moveTo(left, y);
+          trafficContext.lineTo(width - right, y);
+          trafficContext.stroke();
+          trafficContext.fillStyle = '#89958f';
+          trafficContext.textAlign = 'right';
+          trafficContext.fillText(String(value), left - 9, y);
+        });
+        const labels = ranges[trafficState.range];
+        labels.forEach((label, index) => {
+          const x = left + (plotWidth * index) / (labels.length - 1);
+          trafficContext.fillStyle = '#89958f';
+          trafficContext.textAlign = index === 0 ? 'left' : index === labels.length - 1 ? 'right' : 'center';
+          trafficContext.textBaseline = 'top';
+          trafficContext.fillText(label, x, height - bottom + 9);
+        });
+        const count = 42;
+        const seed = trafficState.range.length * 11;
+        const series = [
+          { color: '#18815e', base: trafficState.inbound, amplitude: 2.3, offset: seed },
+          { color: '#d98246', base: trafficState.outbound, amplitude: 1.5, offset: seed + 13 }
+        ];
+        series.forEach(({ color, base, amplitude, offset }) => {
+          const points = Array.from({ length: count }, (_, index) => {
+            const wave = Math.sin((index + offset) * .49) * .42 + Math.sin((index + offset) * .17) * .34 + Math.cos((index + offset) * .9) * .14;
+            const recentDrift = index > count - 5 ? (index - (count - 5)) * (base - (color === '#18815e' ? 8.42 : 5.17)) * .2 : 0;
+            const value = Math.max(.8, Math.min(12.5, base + wave * amplitude + recentDrift));
+            return { x: left + (index / (count - 1)) * plotWidth, y: top + plotHeight * (1 - value / scaleMax) };
+          });
+          trafficContext.beginPath();
+          points.forEach((point, index) => index ? trafficContext.lineTo(point.x, point.y) : trafficContext.moveTo(point.x, point.y));
+          trafficContext.strokeStyle = color;
+          trafficContext.lineWidth = 2;
+          trafficContext.lineJoin = 'round';
+          trafficContext.stroke();
+        });
+      }
+
+      function drawTopology() {
+        const box = topologyCanvas.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const ratio = window.devicePixelRatio || 1;
+        topologyCanvas.width = Math.round(box.width * ratio);
+        topologyCanvas.height = Math.round(box.height * ratio);
+        topologyContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        topologyContext.clearRect(0, 0, box.width, box.height);
+        const map = document.getElementById('network-map');
+        const points = ['edge', 'core', 'region', 'backup'].map((name) => {
+          const node = map.querySelector('.' + name).getBoundingClientRect();
+          const bounds = map.getBoundingClientRect();
+          return { x: node.left - bounds.left + node.width / 2, y: node.top - bounds.top + node.height / 2 };
+        });
+        [[0, 1], [1, 2], [1, 3]].forEach(([from, to], index) => {
+          topologyContext.beginPath();
+          topologyContext.moveTo(points[from].x, points[from].y);
+          topologyContext.lineTo(points[to].x, points[to].y);
+          topologyContext.strokeStyle = index === 1 ? '#d9a77f' : '#9fc8ad';
+          topologyContext.lineWidth = 2;
+          topologyContext.setLineDash(index === 2 ? [4, 4] : []);
+          topologyContext.stroke();
+          topologyContext.setLineDash([]);
+          topologyContext.beginPath();
+          topologyContext.arc(points[from].x, points[from].y, 3, 0, Math.PI * 2);
+          topologyContext.fillStyle = '#4d9872';
+          topologyContext.fill();
+        });
+      }
+
+      function updateClock() {
+        document.getElementById('system-time').textContent = 'UTC ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+      }
+
+      function updateMetrics() {
+        if (trafficState.paused) return;
+        trafficState.inbound = Math.max(6.7, Math.min(10.2, trafficState.inbound + (Math.random() - .5) * .38));
+        trafficState.outbound = Math.max(3.9, Math.min(6.4, trafficState.outbound + (Math.random() - .5) * .27));
+        const connections = 24816 + Math.round((Math.random() - .5) * 70);
+        document.getElementById('inbound-value').innerHTML = trafficState.inbound.toFixed(2) + ' <small>Gbps</small>';
+        document.getElementById('outbound-value').innerHTML = trafficState.outbound.toFixed(2) + ' <small>Gbps</small>';
+        document.getElementById('connection-value').textContent = connections.toLocaleString('en-US');
+        document.querySelector('.map-node.core span').textContent = trafficState.inbound.toFixed(1) + ' Gbps';
+        drawTraffic();
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      document.querySelectorAll('.range-tab').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.range-tab').forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
+          trafficState.range = button.dataset.range;
+          trafficCanvas.setAttribute('aria-label', 'Chart of inbound and outbound network traffic over ' + button.dataset.range);
+          drawTraffic();
+        });
+      });
+
+      document.getElementById('pause-button').addEventListener('click', (event) => {
+        trafficState.paused = !trafficState.paused;
+        const badge = document.getElementById('live-badge');
+        const button = event.currentTarget;
+        badge.classList.toggle('paused', trafficState.paused);
+        document.getElementById('live-label').textContent = trafficState.paused ? 'PAUSED' : 'LIVE';
+        button.innerHTML = trafficState.paused ? '&#9654;' : '&#10074;&#10074;';
+        button.setAttribute('aria-label', trafficState.paused ? 'Resume live updates' : 'Pause live updates');
+        button.title = trafficState.paused ? 'Resume live updates' : 'Pause live updates';
+      });
+
+      document.getElementById('connection-search').addEventListener('input', (event) => {
+        const query = event.target.value.trim().toLowerCase();
+        let visible = 0;
+        rows.forEach((row) => {
+          const matches = row.textContent.toLowerCase().includes(query);
+          row.hidden = !matches;
+          if (matches) visible++;
+        });
+        document.getElementById('connection-count').textContent = visible + (visible === 1 ? ' path' : ' paths');
+        document.getElementById('connection-empty').hidden = visible !== 0;
+      });
+
+      document.getElementById('incidents-list').addEventListener('click', (event) => {
+        const button = event.target.closest('.ack-button');
+        if (!button) return;
+        button.closest('.incident').remove();
+        const count = document.querySelectorAll('#incidents-list .incident:not(:has(.severity-dot.info))').length;
+        document.getElementById('incident-count').textContent = count + ' open';
+        document.getElementById('incident-nav-count').textContent = count ? '(' + count + ')' : '';
+        if (!document.querySelector('#incidents-list .incident')) {
+          document.getElementById('incidents-list').innerHTML = '<div class="empty-incidents">No active incidents. Network is clear.</div>';
+        }
+        showToast('Incident ' + (button.textContent === 'Dismiss' ? 'dismissed' : 'resolved'));
+      });
+
+      document.getElementById('export-button').addEventListener('click', () => {
+        const report = [
+          'Northstar Network Operations Report',
+          'Generated: ' + new Date().toISOString(),
+          'Site: ' + document.getElementById('site-select').value,
+          'Inbound throughput: ' + trafficState.inbound.toFixed(2) + ' Gbps',
+          'Outbound throughput: ' + trafficState.outbound.toFixed(2) + ' Gbps',
+          'Active connections: ' + document.getElementById('connection-value').textContent,
+          'Availability: 99.982%',
+          'Open incidents: ' + document.getElementById('incident-count').textContent
+        ].join('\n');
+        const url = URL.createObjectURL(new Blob([report], { type: 'text/plain' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'northstar-network-report.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Report exported');
+      });
+
+      document.getElementById('site-select').addEventListener('change', (event) => showToast('Viewing ' + event.target.value));
+      document.querySelectorAll('.nav a').forEach((link) => link.addEventListener('click', () => {
+        document.querySelectorAll('.nav a').forEach((item) => item.classList.toggle('active', item === link));
+      }));
+      window.addEventListener('resize', () => { drawTraffic(); drawTopology(); });
+      updateClock();
+      drawTraffic();
+      drawTopology();
+      setInterval(updateClock, 1000);
+      setInterval(updateMetrics, 3000);
+    })();
+  </script>
+</body>
+</html>

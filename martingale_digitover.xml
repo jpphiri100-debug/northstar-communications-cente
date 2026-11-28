@@ -1,0 +1,165 @@
+<xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true" collection="false">
+  <variables>
+    <variable id="stake_var">Initial Stake</variable>
+    <variable id="current_stake">Current Stake</variable>
+    <variable id="martingale_mult">Stake Multiplier</variable>
+    <variable id="target_profit">Take Profit</variable>
+    <variable id="max_loss">Stop Loss</variable>
+    <variable id="total_pnl">Total PnL</variable>
+  </variables>
+
+  <block type="trade_definition" id="trade_def" deletable="false" movable="false" x="0" y="0">
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="set_init_stake">
+        <field name="VAR" id="stake_var">Initial Stake</field>
+        <value name="VALUE"><shadow type="math_number" id="num_init_stake"><field name="NUM">0.5</field></shadow></value>
+        <next>
+          <block type="variables_set" id="set_curr_stake">
+            <field name="VAR" id="current_stake">Current Stake</field>
+            <value name="VALUE"><block type="variables_get" id="get_init_stake"><field name="VAR" id="stake_var">Initial Stake</field></block></value>
+            <next>
+              <block type="variables_set" id="set_mult">
+                <field name="VAR" id="martingale_mult">Stake Multiplier</field>
+                <value name="VALUE"><shadow type="math_number" id="num_mult"><field name="NUM">1.8</field></shadow></value>
+                <next>
+                  <block type="variables_set" id="set_tp">
+                    <field name="VAR" id="target_profit">Take Profit</field>
+                    <value name="VALUE"><shadow type="math_number" id="num_tp"><field name="NUM">5</field></shadow></value>
+                    <next>
+                      <block type="variables_set" id="set_sl">
+                        <field name="VAR" id="max_loss">Stop Loss</field>
+                        <value name="VALUE"><shadow type="math_number" id="num_sl"><field name="NUM">5</field></shadow></value>
+                        <next>
+                          <block type="variables_set" id="set_pnl">
+                            <field name="VAR" id="total_pnl">Total PnL</field>
+                            <value name="VALUE"><shadow type="math_number" id="num_pnl"><field name="NUM">0</field></shadow></value>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <statement name="SUBMARKET">
+      <block type="market" id="market_block" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">R_10</field>
+        <field name="TRADETYPECAT_LIST">digits</field>
+        <field name="TRADETYPE_LIST">overunder</field>
+        <field name="TYPE_LIST">DIGITOVER</field>
+        <field name="CANDLEINTERVAL_LIST">60</field>
+        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+        <field name="RESTARTONERROR">TRUE</field>
+        <statement name="MARKET_OPTIONS">
+          <block type="contract_options" id="contract_opts" deletable="false" movable="false">
+            <field name="DURATION_TYPE">t</field>
+            <field name="DURATION">1</field>
+            <field name="BARRIERCAT">Digits</field>
+            <field name="BARRIER">5</field>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+
+  <block type="before_purchase" id="before_purchase" deletable="false" movable="false" x="0" y="420">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="purchase" id="purchase_over_5" deletable="false" movable="false">
+        <field name="PURCHASE_LIST">DIGITOVER</field>
+      </block>
+    </statement>
+  </block>
+
+  <block type="after_purchase" id="after_purchase" deletable="false" movable="false" x="0" y="560">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="variables_set" id="update_pnl">
+        <field name="VAR" id="total_pnl">Total PnL</field>
+        <value name="VALUE">
+          <block type="math_arithmetic">
+            <field name="OP">ADD</field>
+            <value name="A"><block type="variables_get"><field name="VAR" id="total_pnl">Total PnL</field></block></value>
+            <value name="B"><block type="read_details"><field name="DETAIL_INDEX">4</field></block></value>
+          </block>
+        </value>
+        <next>
+          <block type="controls_if" id="win_reset">
+            <value name="IF0">
+              <block type="logic_compare">
+                <field name="OP">GT</field>
+                <value name="A"><block type="read_details"><field name="DETAIL_INDEX">4</field></block></value>
+                <value name="B"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="variables_set" id="reset_after_win">
+                <field name="VAR" id="current_stake">Current Stake</field>
+                <value name="VALUE"><block type="variables_get"><field name="VAR" id="stake_var">Initial Stake</field></block></value>
+              </block>
+            </statement>
+            <next>
+              <block type="controls_if" id="loss_martingale">
+                <value name="IF0">
+                  <block type="logic_compare">
+                    <field name="OP">LTE</field>
+                    <value name="A"><block type="read_details"><field name="DETAIL_INDEX">4</field></block></value>
+                    <value name="B"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="variables_set" id="multiply_after_loss">
+                    <field name="VAR" id="current_stake">Current Stake</field>
+                    <value name="VALUE">
+                      <block type="math_arithmetic">
+                        <field name="OP">MULTIPLY</field>
+                        <value name="A"><block type="variables_get"><field name="VAR" id="current_stake">Current Stake</field></block></value>
+                        <value name="B"><block type="variables_get"><field name="VAR" id="martingale_mult">Stake Multiplier</field></block></value>
+                      </block>
+                    </value>
+                  </block>
+                </statement>
+                <next>
+                  <block type="controls_if" id="take_profit_stop">
+                    <value name="IF0">
+                      <block type="logic_operation">
+                        <field name="OP">OR</field>
+                        <value name="A">
+                          <block type="logic_compare">
+                            <field name="OP">GTE</field>
+                            <value name="A"><block type="variables_get"><field name="VAR" id="total_pnl">Total PnL</field></block></value>
+                            <value name="B"><block type="variables_get"><field name="VAR" id="target_profit">Take Profit</field></block></value>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="logic_compare">
+                            <field name="OP">LTE</field>
+                            <value name="A"><block type="variables_get"><field name="VAR" id="total_pnl">Total PnL</field></block></value>
+                            <value name="B"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A"><block type="variables_get"><field name="VAR" id="max_loss">Stop Loss</field></block></value><value name="B"><shadow type="math_number"><field name="NUM">-1</field></shadow></value></block></value>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <statement name="DO0">
+                      <block type="text_print">
+                        <value name="TEXT"><block type="text_join"><mutation items="2"></mutation><value name="ADD0"><shadow type="text"><field name="TEXT">Session finished. Total PnL: </field></shadow></value><value name="ADD1"><block type="variables_get"><field name="VAR" id="total_pnl">Total PnL</field></block></value></block></value>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="trade_again" id="trade_again"></block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>
